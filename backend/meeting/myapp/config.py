@@ -1,0 +1,19 @@
+from pydantic_settings import BaseSettings # type: ignore
+
+class Settings(BaseSettings):
+    database_hostname:str
+    database_port:str
+    database_password:str
+    database_name:str
+    database_username:str
+    secret_key:str
+    algorithm:str
+    access_token_expire_minutes:int
+    account_id:str
+    client_id:str
+    client_secret:str
+
+    class Config:
+        env_file = "C:/Users/MT099/Desktop/Meeting-App/backend/.env"
+
+settings = Settings() # type: ignore
