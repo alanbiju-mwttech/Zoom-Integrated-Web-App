@@ -15,6 +15,13 @@ export default function MeetingDetailsModal({ meeting, onClose, userid }) {
         });
     };
 
+    const isPast = (date) => {
+        const checkDate = new Date(date);
+        const now = new Date();
+
+        return checkDate < now;
+    }; 
+
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
             <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-lg">
@@ -45,14 +52,14 @@ export default function MeetingDetailsModal({ meeting, onClose, userid }) {
                         Attendees: {attendees.length}
                     </h4>
 
-                    <ul className="space-y-2">
+                    <ul className="space-y-2 max-h-[250px] overflow-y-scroll">
                         {attendees.map(attendee => (
                             <li
-                                key={attendee.id}
-                                className="flex flex-col items-start justify-between rounded-md bg-gray-50 px-3 py-2 text-sm"
+                                key={attendee.userid}
+                                className="flex flex-col items-start justify-between rounded-md bg-gray-100 px-3 py-2 text-sm"
                             >
-                                <span>{attendee.name}</span>
-                                <span className="text-gray-500">{attendee.emailid}</span>
+                                <span>{attendee.name}  {meeting.host_id === attendee.userid && <span className="pl-1 text-blue-600 font-bold">(Host)</span>} </span>
+                                <span className="text-gray-500">{attendee.email}</span>
                             </li>
                         ))}
                     </ul>
@@ -64,7 +71,14 @@ export default function MeetingDetailsModal({ meeting, onClose, userid }) {
                             href={meeting.start_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700"
+                            style={{ pointerEvents: isPast(meeting.start_time) ? 'none' : "auto" }}
+                            aria-disabled={isPast(meeting.start_time)}
+                            className={`rounded-lg px-4 py-2 text-sm font-medium 
+                                            ${isPast(meeting.start_time)
+                                    ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                                    : "bg-purple-600 text-white hover:bg-purple-700 cursor-pointer"
+                                }
+                            `}
                         >
                             Start Meeting
                         </a>
@@ -73,7 +87,14 @@ export default function MeetingDetailsModal({ meeting, onClose, userid }) {
                             href={meeting.join_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                            style={{ pointerEvents: isPast(meeting.start_time) ? 'none' : "auto" }}
+                            aria-disabled={isPast(meeting.start_time)}
+                            className={`rounded-lg px-4 py-2 text-sm font-medium 
+                                        ${isPast(meeting.start_time)
+                                    ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                                    : "bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                                }
+                            `}
                         >
                             Join Meeting
                         </a>
@@ -85,4 +106,3 @@ export default function MeetingDetailsModal({ meeting, onClose, userid }) {
         </div>
     )
 }
-  

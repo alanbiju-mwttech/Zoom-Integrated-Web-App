@@ -1,8 +1,6 @@
 import requests, base64, json
 from .config import settings
 
-# https://zoom.us/oauth/token
-
 async def generate_access_token():
     
     credentials = f"{settings.client_id}:{settings.client_secret}"

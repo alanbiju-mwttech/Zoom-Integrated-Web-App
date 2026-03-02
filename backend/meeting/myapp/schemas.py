@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 from typing import List
 
 class Create_User_Cred(BaseModel):
@@ -23,3 +23,14 @@ class Schedule_Meeting_Details(BaseModel):
     host_id: int
     type: int
     attendees: List[int]
+
+class UserUpdate(BaseModel):
+    name: str
+    emailid: str
+    password: str
+
+class EmailSchema(BaseModel):
+   emailid: EmailStr
+
+class New_Password(BaseModel):
+    password: str

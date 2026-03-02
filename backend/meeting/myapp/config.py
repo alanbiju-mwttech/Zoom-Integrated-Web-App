@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     account_id:str
     client_id:str
     client_secret:str
+    mail_username: str
+    mail_password: str
+    mail_from: str
 
     class Config:
         env_file = "C:/Users/MT099/Desktop/Meeting-App/backend/.env"

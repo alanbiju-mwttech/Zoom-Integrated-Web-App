@@ -89,6 +89,9 @@ const Login = () => {
                             required
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
+                        <p className="text-blue-600 text-sm font-medium cursor-pointer mt-1 hover:text-blue-800" onClick={() => { navigate('/forgetpassword') }}>
+                            Forget Password
+                        </p>
                     </div>
 
                     {apiError && (

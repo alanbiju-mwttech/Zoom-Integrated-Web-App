@@ -12,6 +12,7 @@ const CreateMeetingModal = () => {
     const [users, setUsers] = useState([]);
     const [attendees, setAttendees] = useState([]);
     const [apiError, setApiError] = useState("");
+    const [localTime, setLocalTime] = useState("")
 
     const [meetingDetails, setMeetingDetails] = useState({
         title: "",
@@ -22,6 +23,9 @@ const CreateMeetingModal = () => {
         host_id: userid,
         type: 2
     });
+
+    console.log(meetingDetails)
+    console.log(localTime)
 
     useEffect(() => {
         const fetchUsers = async () => {
@@ -52,6 +56,19 @@ const CreateMeetingModal = () => {
     );
 
     const handleChange = (e) => {
+
+        if(e.target.name === "start_time"){
+
+            setLocalTime(e.target.value)
+            const formattedIsoString = e.target.value + 'Z';
+
+            setMeetingDetails({
+                ...meetingDetails,
+                [e.target.name]: formattedIsoString,
+            });
+            return
+        }
+
         setMeetingDetails({
             ...meetingDetails,
             [e.target.name]: e.target.value,
@@ -80,14 +97,14 @@ const CreateMeetingModal = () => {
             attendees: attendees.map(a => a.userid),
         };
 
-        console.log(payload)
-
         try {
             const res = await fetch("http://127.0.0.1:8000/users/me/meetings", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
             });
+
+            console.log(payload)
 
             if (!res.ok) {
                 const err = await res.json();
@@ -157,7 +174,7 @@ const CreateMeetingModal = () => {
                                 <input
                                     type="datetime-local"
                                     name="start_time"
-                                    value={meetingDetails.start_time}
+                                    value={localTime}
                                     onChange={handleChange}
                                     required
                                     className="w-full border rounded-lg px-3 py-2"
@@ -193,7 +210,7 @@ const CreateMeetingModal = () => {
                                                 onClick={() => handleRemoveAttendee(user.userid)}
                                                 className="font-bold hover:text-red-600"
                                             >
-                                                ×
+                                                X
                                             </button>
                                         </div>
                                     ))}
@@ -203,7 +220,7 @@ const CreateMeetingModal = () => {
                                     onChange={handleAddAttendee}
                                     className="w-full border rounded-lg px-3 py-2"
                                 >
-                                    <option value="">Select users</option>
+                                    <option value="" className="text-gray-500">Select users</option>
                                     {availableUsers.map(user => (
                                         <option key={user.userid} value={user.userid}>
                                             {user.name}
@@ -221,7 +238,7 @@ const CreateMeetingModal = () => {
                             <div className="flex justify-end gap-3 pt-4">
                                 <button
                                     type="button"
-                                    onClick={() => setIsOpen(false)}
+                                    onClick={() => setIsOpen(false) }
                                     className="px-4 py-2 rounded-lg border"
                                 >
                                     Cancel

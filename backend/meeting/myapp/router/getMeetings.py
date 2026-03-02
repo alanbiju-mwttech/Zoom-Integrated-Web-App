@@ -1,18 +1,22 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from myapp import database, models, schemas
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
+from sqlalchemy import cast, TIMESTAMP, or_, extract
+from datetime import datetime
 
 router = APIRouter()
 
 @router.get('/meetings/{userid}')
 def get_meetings(userid: int, db: Session = Depends(database.get_db)):
 
+    current_month = datetime.now().month
+
     meetings = (
         db.query(models.Meetings, models.Meeting_Details)
         .join(models.Attendees, models.Attendees.meeting_id == models.Meetings.id)
         .join(models.Meeting_Details, models.Meeting_Details.meeting_id == models.Meetings.id)
         .filter(
+            extract('month', cast(models.Meetings.start_time, TIMESTAMP)) == current_month,
             or_(
                 models.Attendees.attendee_id == userid,
                 models.Meetings.host_id == userid
@@ -26,8 +30,14 @@ def get_meetings(userid: int, db: Session = Depends(database.get_db)):
 
     for meeting, meeting_details in meetings:
 
+        host_details = (
+            db.query(models.User.userid, models.User.name, models.User.emailid)
+            .filter(models.User.userid == meeting.host_id)
+            .first()
+        )
+
         attendees_query = (
-            db.query(models.User.name, models.User.emailid)
+            db.query(models.User.userid, models.User.name, models.User.emailid)
             .join(models.Attendees, models.Attendees.attendee_id == models.User.userid)
             .filter(models.Attendees.meeting_id == meeting.id)
             .all()
@@ -35,10 +45,11 @@ def get_meetings(userid: int, db: Session = Depends(database.get_db)):
 
         attendees = [
             {
+                "userid": userid,
                 "name": name,
-                "email": email
+                "email": emailid
             }
-            for name, email in attendees_query
+            for userid, name, emailid in ([host_details] if host_details else []) + attendees_query
         ]
 
         response.append({

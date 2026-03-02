@@ -34,10 +34,17 @@ const UpcomingMeetings = () => {
         get_meetings()
     },[])
 
+    const isPast = (date) => {
+        const checkDate = new Date(date);
+        const now = new Date();
+
+        return checkDate < now;
+    };      
+
     return(
         <>
             <NavBar />
-            <div className="space-y-4 pt-30 px-30 min-h-screen">
+            <div className="space-y-4 pt-25 px-30 min-h-screen pb-5">
                 {meetings.map((meeting) => (
                     <div
                         key={meeting.id}
@@ -63,7 +70,14 @@ const UpcomingMeetings = () => {
                                         href={meeting.start_url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700 cursor-pointer"
+                                        style={{ pointerEvents: isPast(meeting.start_time) ? 'none' : "auto" }}
+                                        aria-disabled={isPast(meeting.start_time)}
+                                        className={`rounded-lg px-4 py-2 text-sm font-medium 
+                                            ${isPast(meeting.start_time)
+                                                ?   "bg-gray-200 text-gray-400 cursor-not-allowed"
+                                                :   "bg-purple-600 text-white hover:bg-purple-700 cursor-pointer"
+                                            }
+                                            `}
                                     >
                                         Start
                                     </a>
@@ -72,8 +86,14 @@ const UpcomingMeetings = () => {
                                         href={meeting.join_url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 cursor-pointer"
-                                    >
+                                        style={{ pointerEvents: isPast(meeting.start_time) ? 'none' : "auto" }}
+                                        aria-disabled={isPast(meeting.start_time)}
+                                        className={`rounded-lg px-4 py-2 text-sm font-medium 
+                                            ${isPast(meeting.start_time)
+                                                ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                                                : "bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                                            }
+                                        `}>
                                         Join
                                     </a>
                                 )}

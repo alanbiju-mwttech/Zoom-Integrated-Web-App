@@ -31,7 +31,8 @@ def login(login_details: schemas.Login_Cred, db: Session = Depends(database.get_
 
     role = db.query(models.Role).filter(models.Role.roleid == user.roleid).first()
     
-    return {"userid": user.userid, "role": role.role, "isLoggedIn": True} # type: ignore
+    if user and role:
+        return {"userid": user.userid, "role": role.role, "isLoggedIn": True}
 
 @router.get("/get-roles")
 def get_roles(db: Session = Depends(database.get_db)):
